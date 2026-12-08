@@ -177,6 +177,7 @@ table.tb{border-collapse:separate;border-spacing:0;min-width:100%}
 .fsb.fadd{background:#ccfbf1;color:#0f5c63;border:1.5px solid #0f5c63}.sdt.today{background:#fef3c7;color:#92400e;border:1.5px solid #f59e0b;font-weight:800;font-size:14px;padding:8px 12px}tr.selrow>td:first-child,tr.selrow>th:first-child{background:#dbeafe!important;box-shadow:none!important;outline:0!important}td.selhi{background:#bfdbfe!important;box-shadow:none!important;outline:0!important;transition:background .2s}
 .mcard{border:1px solid color-mix(in srgb,var(--c) 22%,transparent)!important;background:color-mix(in srgb,var(--c) 5%,var(--card))!important;border-radius:18px!important}.mcard h3{display:flex;align-items:center;gap:10px;margin-top:0}.mic{flex:none;width:42px;height:42px;border-radius:14px;background:var(--c);color:#fff;display:inline-flex;align-items:center;justify-content:center}.mcard .btn.sec{background:color-mix(in srgb,var(--c) 10%,var(--card));color:var(--c);border-color:color-mix(in srgb,var(--c) 25%,transparent)}
 .qtm{border:1px solid #cbd5e1;border-radius:12px;margin-top:8px;overflow:hidden;background:#fff}.qth{display:flex;align-items:center;justify-content:space-between;background:#dcfce7;color:#14532d;padding:6px 10px;font-weight:800;font-size:14px}.qph{display:flex;align-items:center;justify-content:space-between;background:#e0f2fe;color:#0c4a6e;padding:4px 10px;font-size:13px;font-weight:700}.qg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px}.qc{font:inherit;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;padding:5px 4px;min-height:34px;border-radius:10px;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155}.qc b{font-size:16px;color:#854d0e;flex:none}.qc small{font-size:11px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.qc.on{background:#fef9c3;border-color:#facc15}.qhb{font:inherit;font-size:12px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.8);border:1px solid currentColor;color:inherit}.qhh{margin-top:10px;font-size:13px;font-weight:700;color:#854d0e}.qhr{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fef3c7;border:1px dashed #d97706;color:#92400e;border-radius:10px;padding:6px 10px;margin-top:6px;font-size:13px}.sopt{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;border:2px solid #d6dde0;background:#fff;color:#1f2937;text-align:start;margin-top:8px;font:inherit}.sopt .sic{flex:none;width:44px;height:44px;border-radius:12px;background:#eef3f4;color:#0f5c63;display:flex;align-items:center;justify-content:center}.sopt .stx{flex:1;display:flex;flex-direction:column;gap:2px}.sopt .stx b{font-size:15px}.sopt .stx small{font-size:12px;color:#6b7280;line-height:1.5}.sopt .sok{flex:none;font-size:12px;font-weight:800;color:#166534}.sopt.on{background:#dcfce7;border-color:#16a34a}.sopt.on .sic{background:#16a34a;color:#fff}.nowdot.brkdot{position:static;display:block;width:6px;height:6px;margin:5px auto 0}.nowdot{position:absolute;top:3px;inset-inline-end:3px;width:8px;height:8px;border-radius:50%;background:#dc2626;pointer-events:none;animation:nowp 1.2s ease-in-out infinite}@keyframes nowp{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.45}}.fill,.emp{position:relative}.pinin{text-align:center;font-size:28px;letter-spacing:12px;direction:ltr}.fsb{flex:none;background:var(--pri-soft);color:var(--pri);border-radius:999px;padding:2px 10px;font-weight:800;font-size:12px;min-height:26px}
+.phd{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ver{font-size:10px;font-weight:800;background:#fff;color:#1e3a8a;border:1px solid #1e3a8a;border-radius:8px;padding:0 6px;margin-top:3px;white-space:nowrap}
 .logo{flex:none;display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;width:92px}
 .lg{font-size:14px;font-weight:800;background:linear-gradient(120deg,#9a6a12,#e8b830 45%,#b8860b 75%,#f3d36b);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 .ym{direction:ltr;width:100%;overflow:hidden;white-space:nowrap;height:17px}
@@ -433,6 +434,13 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let toastT;
+(function(){let tm=null,fired=false;
+  const cancel=()=>{clearTimeout(tm);tm=null;};
+  document.addEventListener('pointerdown',e=>{const th=e.target.closest&&e.target.closest('th.phd');if(!th)return;fired=false;cancel();
+    tm=setTimeout(()=>{fired=true;toast('الحصة '+th.dataset.p+': من '+th.dataset.from+' إلى '+th.dataset.to);try{navigator.vibrate&&navigator.vibrate(30);}catch(x){}},450);},true);
+  ['pointerup','pointercancel','pointermove','scroll'].forEach(ev=>document.addEventListener(ev,cancel,true));
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('th.phd'))e.preventDefault();},true);
+})();
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400);}
 
 /* ============ الحالة ============ */
@@ -629,7 +637,8 @@ function reMarks(b){
     sums.forEach(m=>{const j=b.cols.indexOf(m);if(j>i&&j-i<bd){bd=j-i;best=m;}});
     if(best){best.src=best.src||[];best.src.push(c.id);}});
 }
-const LOGO='<div class="logo"><span class="lg">دفتر متابعة</span><span class="ym" aria-label="يحيى مطر"><span class="ymt">Yahya Matar ✦</span></span></div>';
+const APPVER=(()=>{try{return window.Android&&Android.appVersion?String(Android.appVersion()):'';}catch(e){return '';}})();
+const LOGO='<div class="logo"><span class="lg">دفتر متابعة</span><span class="ym" aria-label="يحيى مطر"><span class="ymt">Yahya Matar ✦</span></span>'+(APPVER?'<span class="ver">تحديث '+APPVER+'</span>':'')+'</div>';
 
 /* ============ الحفظ: حساب المستخدم ثم الجهاز ============ */
 const DB={ok:false,col:null,busy:false,again:false,last:{},status:'local'};
@@ -2235,7 +2244,7 @@ function renderSched(){
   const di=dateInfo('');
   h+='<div class="schd"><div class="shead"><b>جدول الحصص</b>'+(st.teacher?'<span class="tn">'+tl+' '+esc(st.teacher)+'</span>':'')+'<span class="dt">'+esc(di.h)+'</span></div><div class="swrap'+(sc.fit!==false?' fit':'')+'"><table class="st"><thead><tr><th class="dayh"></th>';
   pt.forEach(t=>{
-    h+='<th>الحصة '+t.p+'<small>'+t.from+'</small></th>';
+    h+='<th class="phd" data-p="'+t.p+'" data-from="'+t.from+'" data-to="'+t.to+'">الحصة '+t.p+'<small>'+t.from+'</small></th>';
     if(t.brk)h+='<th class="brkh">فسحة<small>'+t.brk.from+'</small></th>';
   });
   h+='</tr></thead><tbody>';
@@ -2578,9 +2587,12 @@ const isMarked=(b,s,cid)=>{const v=valFor(b,s,cid);if(typeof v==='number')return
 const dayDiff=iso=>Math.round((new Date(isoToday()+'T12:00:00')-new Date(iso+'T12:00:00'))/864e5);
 const dayName=iso=>dateInfo(iso).day;
 function pruneSent(b){if(!b.sent)return;let ch=0;Object.keys(b.sent).forEach(c=>{const o=b.sent[c];Object.keys(o).forEach(id=>{if(dayDiff(o[id])>=7){delete o[id];ch=1;}});if(!Object.keys(o).length){delete b.sent[c];ch=1;}});if(ch)save();}
+const colMax=(b,cid)=>{const c=b.cols.find(x=>x.id===cid);return (c&&c.max)||b.max||10;};
+const isTop=(b,s,cid)=>{const c=b.cols.find(x=>x.id===cid);if(!c||c.kind==='sum')return false;const v=b.scores[s.id+'|'+cid];return typeof v==='number'&&v>=colMax(b,cid);};
+const isThx=(b,s,cid)=>isMarked(b,s,cid)||isTop(b,s,cid);
 const sentOf=(b,cid,sid)=>((b.sent||{})[cid]||{})[sid];
 function markDates(b,cid){cid=cid||T.colId;const d=new Set();b.students.forEach(s=>{if(isMarked(b,s,cid)){const i=(b.sdt||{})[s.id+'|'+cid];if(i&&dayDiff(i)<7)d.add(i);}});return [...d].sort().reverse();}
-function pickSet(b,cid,when){return new Set(b.students.filter(s=>{if(!isMarked(b,s,cid))return false;
+function pickSet(b,cid,when){return new Set(b.students.filter(s=>{if(!isThx(b,s,cid))return false;
     if(when==='all')return true;
     if(when==='new')return !sentOf(b,cid,s.id);
     return (b.sdt||{})[s.id+'|'+cid]===when;}).map(s=>s.id));}
@@ -2615,19 +2627,19 @@ function blocksHTML(){
   return ids.map(id=>{const bb=S.books[id];if(!bb)return '';const cu=id===S.cur,x=cu?null:T.more.find(y=>y.bk===id);
     const colId=cu?T.colId:x.colId,when=cu?T.when:x.when,sel=cu?T.sel:x.sel,pre=cu?'t':'x',bka=cu?'':' data-bk="'+id+'"';
     const open=T.open[id]===undefined?cu:T.open[id],pk=pickSet(bb,colId,when);
-    const nAll=bb.students.length>0&&sel.size===bb.students.length,nNone=sel.size===0,nDone=pk.size>0&&pk.size===sel.size&&[...pk].every(i=>sel.has(i));
+    const eligN=bb.students.filter(q=>isThx(bb,q,colId)).length,nAll=eligN>0&&sel.size===eligN,nNone=sel.size===0,nDone=pk.size>0&&pk.size===sel.size&&[...pk].every(i=>sel.has(i));
     let h='<div class="card cbk"><button class="cbh" data-act="tOpen" data-bk="'+id+'"><b>'+esc(bb.name)+'</b><span class="cbn">'+sel.size+' محدد</span><span class="cbt">'+(open?'إخفاء ▴':'إظهار ▾')+'</span></button>';
     if(open){
       h+=(bb.cols.length?'<div class="row" style="margin-top:10px"><select '+(cu?'id="tcol"':'class="xcol"'+bka)+' style="flex:1;min-width:0">'+tpCols(bb).map((c,i)=>'<option value="'+c.id+'" '+(c.id===colId?'selected':'')+'>'+(i+1)+' · '+esc(c.title||'بدون عنوان')+'</option>').join('')+'</select></div>':'<p class="mut">لا توجد مهارات في هذا الفصل.</p>')+
       '<div class="tbtns" style="margin-top:8px"><button class="btn'+(nAll?' act':'')+'" data-act="'+pre+'All"'+bka+'>الكل</button><button class="btn'+(nNone?' act':'')+'" data-act="'+pre+'None"'+bka+'>لا أحد</button>'+(bb.cols.length?'<button class="btn'+(nDone?' act':'')+'" data-act="'+pre+'Done"'+bka+'>حدّد من له شكر</button>':'')+'</div>'+
       (bb.cols.length?'<div class="row" style="margin-top:2px"><label class="grow" style="font-weight:700">من وُضع له ✓:</label><select '+(cu?'id="twhen"':'class="xwhen"'+bka)+' style="flex:2;min-width:0">'+markDates(bb,colId).map(i=>'<option value="'+i+'" '+(when===i?'selected':'')+'>'+esc(dayName(i))+(i===isoToday()?' (اليوم)':'')+' · '+esc(dateInfo(i).g)+'</option>').join('')+'<option value="all" '+(when==='all'?'selected':'')+'>الكل</option></select></div>':'')+
-      '<div class="stu" style="margin-top:10px">'+bb.students.map(s=>'<button data-act="'+pre+'Sel"'+bka+' data-sid="'+s.id+'" aria-pressed="'+sel.has(s.id)+'"><i>'+(sel.has(s.id)?'✓':'')+'</i><span>'+esc(s.name)+(isMarked(bb,s,colId)&&(bb.sdt||{})[s.id+'|'+colId]?'<small class="tsb sd">'+dayName((bb.sdt||{})[s.id+'|'+colId])+'</small>':'')+'</span></button>').join('')+(bb.students.length?'':'<p class="mut">لا يوجد طلاب.</p>')+'</div>';
+      '<div class="stu" style="margin-top:10px">'+bb.students.filter(s=>isThx(bb,s,colId)).map(s=>'<button data-act="'+pre+'Sel"'+bka+' data-sid="'+s.id+'" aria-pressed="'+sel.has(s.id)+'"><i>'+(sel.has(s.id)?'✓':'')+'</i><span>'+esc(s.name)+(isMarked(bb,s,colId)&&(bb.sdt||{})[s.id+'|'+colId]?'<small class="tsb sd">'+dayName((bb.sdt||{})[s.id+'|'+colId])+'</small>':'')+'</span></button>').join('')+(bb.students.some(s=>isThx(bb,s,colId))?'':'<p class="mut">لا يوجد طلاب حققوا الصح أو الدرجة الكاملة في هذه المهارة.</p>')+'</div>';
     }
     return h+'</div>';}).join('');
 }
 function moreList(){T.more=T.more.filter(x=>S.books[x.bk]);return T.more;}
-function moreNames(){const r=[];moreList().forEach(x=>{const bb=S.books[x.bk];bb.students.filter(s=>x.sel.has(s.id)).forEach(s=>r.push({id:s.id,name:s.name+' · '+clsLabel(x.bk),bk:x.bk,cid:x.colId}));});return r;}
-function selStudents(b){const multi=moreList().length>0;return b.students.filter(s=>T.sel.has(s.id)).map(s=>multi?{id:s.id,name:s.name+' · '+clsLabel(S.cur)}:s).concat(moreNames().map(q=>({id:q.id,name:q.name})));}
+function moreNames(){const r=[];moreList().forEach(x=>{const bb=S.books[x.bk];bb.students.filter(s=>x.sel.has(s.id)&&isThx(bb,s,x.colId)).forEach(s=>r.push({id:s.id,name:s.name+' · '+clsLabel(x.bk),bk:x.bk,cid:x.colId}));});return r;}
+function selStudents(b){const multi=moreList().length>0;return b.students.filter(s=>T.sel.has(s.id)&&isThx(b,s,T.colId)).map(s=>multi?{id:s.id,name:s.name+' · '+clsLabel(S.cur)}:s).concat(moreNames().map(q=>({id:q.id,name:q.name})));}
 function moreHTML(){
   const cur=S.cur,others=S.order.filter(id=>id!==cur&&S.books[id]&&!moreList().some(x=>x.bk===id));
   if(!moreList().length)return '';let h='<div class="card"><h3>🏫 الفصول المضافة</h3>';
@@ -2635,7 +2647,7 @@ function moreHTML(){
     h+='<div class="xblk" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)"><div class="row"><b class="grow">'+esc(bb.name)+' ('+x.sel.size+' محدد)</b><button class="btn sec sm" data-act="xRm" data-bk="'+x.bk+'" aria-label="إخفاء" title="إخفاء" style="font-size:22px;line-height:1;padding:6px 14px;min-width:52px">👁️</button></div>'+
     (bb.cols.length?'<div class="row" style="margin-top:8px"><select class="xcol" data-bk="'+x.bk+'" style="flex:1;min-width:0">'+tpCols(bb).map((c,i)=>'<option value="'+c.id+'" '+(c.id===x.colId?'selected':'')+'>'+(i+1)+' · '+esc(c.title||'بدون عنوان')+'</option>').join('')+'</select><button class="btn sec sm" data-act="xDone" data-bk="'+x.bk+'">حدّد من له شكر</button></div>'+
     '<div class="row" style="margin-top:8px"><label class="grow" style="font-weight:700">من وُضع له ✓:</label><select class="xwhen" data-bk="'+x.bk+'" style="flex:2;min-width:0">'+markDates(bb,x.colId).map(i=>'<option value="'+i+'" '+(x.when===i?'selected':'')+'>'+esc(dayName(i))+(i===isoToday()?' (اليوم)':'')+' · '+esc(dateInfo(i).g)+'</option>').join('')+'<option value="all" '+(x.when==='all'?'selected':'')+'>الكل</option></select></div>':'<p class="mut">لا توجد مهارات في هذا الفصل.</p>')+
-    '<div class="stu" style="margin-top:10px">'+bb.students.map(s=>'<button data-act="xSel" data-bk="'+x.bk+'" data-sid="'+s.id+'" aria-pressed="'+x.sel.has(s.id)+'"><i>'+(x.sel.has(s.id)?'✓':'')+'</i><span>'+esc(s.name)+(isMarked(bb,s,x.colId)&&(bb.sdt||{})[s.id+'|'+x.colId]?'<small class="tsb sd">'+dayName((bb.sdt||{})[s.id+'|'+x.colId])+'</small>':'')+'</span></button>').join('')+'</div></div>';});
+    '<div class="stu" style="margin-top:10px">'+bb.students.filter(s=>isThx(bb,s,x.colId)).map(s=>'<button data-act="xSel" data-bk="'+x.bk+'" data-sid="'+s.id+'" aria-pressed="'+x.sel.has(s.id)+'"><i>'+(x.sel.has(s.id)?'✓':'')+'</i><span>'+esc(s.name)+(isMarked(bb,s,x.colId)&&(bb.sdt||{})[s.id+'|'+x.colId]?'<small class="tsb sd">'+dayName((bb.sdt||{})[s.id+'|'+x.colId])+'</small>':'')+'</span></button>').join('')+'</div></div>';});
   return h+'</div>';
 }
 function markSent(b,ids,cid){cid=cid||T.colId;b.sent=b.sent||{};const o=b.sent[cid]=b.sent[cid]||{};let n=0;ids.forEach(id=>{if(!o[id]){o[id]=isoToday();n++;}});if(n){save();toast('سُجّل الإرسال لـ '+n+' طالب، يظهرون «أُرسل» في المرة القادمة');}}
@@ -4078,7 +4090,7 @@ document.addEventListener('click',async e=>{
     case 'tCols':T.cols=+d.n;renderThanks();break;
     case 'xAdd':{const bb=S.books[d.bk];if(bb){const c0=bb.cols[0]?bb.cols[0].id:'';T.more.push({bk:d.bk,colId:c0,when:'all',sel:c0?pickSet(bb,c0,'all'):new Set()});}renderThanks();break;}
     case 'tOpen':{T.open=T.open||{};const o=T.open[d.bk]===undefined?d.bk===S.cur:T.open[d.bk];S.order.forEach(i=>T.open[i]=false);T.open[d.bk]=!o;renderThanks();break;}
-    case 'xAll':{const x=T.more.find(y=>y.bk===d.bk);if(x){x.sel=new Set(S.books[x.bk].students.map(q=>q.id));}renderThanks();break;}
+    case 'xAll':{const x=T.more.find(y=>y.bk===d.bk);if(x){const bq=S.books[x.bk];x.sel=new Set(bq.students.filter(q=>isThx(bq,q,x.colId)).map(q=>q.id));}renderThanks();break;}
     case 'xNone':{const x=T.more.find(y=>y.bk===d.bk);if(x)x.sel=new Set();renderThanks();break;}
     case 'pkT':{T.term=+d.v;const pe=[...new Set(S.order.flatMap(id=>S.books[id].cols.filter(c=>c.kind!=='sum'&&c.term===T.term).map(c=>c.per)))].sort((a,c)=>a-c);if(!pe.includes(T.per))T.per=pe[0]||1;tpApply();renderThanks();break;}
     case 'pkP':{T.per=+d.v;tpApply();renderThanks();break;}
@@ -4086,7 +4098,7 @@ document.addEventListener('click',async e=>{
     case 'xRm':T.more=T.more.filter(x=>x.bk!==d.bk);renderThanks();break;
     case 'xSel':{const x=T.more.find(y=>y.bk===d.bk);if(x){x.sel.has(d.sid)?x.sel.delete(d.sid):x.sel.add(d.sid);}renderThanks();break;}
     case 'xDone':{const x=T.more.find(y=>y.bk===d.bk);if(x)x.sel=pickSet(S.books[x.bk],x.colId,x.when);renderThanks();break;}
-    case 'tAll':T.sel=new Set(b.students.map(s=>s.id));renderThanks();break;
+    case 'tAll':T.sel=new Set(b.students.filter(s=>isThx(b,s,T.colId)).map(s=>s.id));renderThanks();break;
     case 'tNone':T.sel=new Set();renderThanks();break;
     case 'tDone':{pickDone(b);renderThanks();break;}
     case 'tMode':T.mode=d.m;T.results=[];renderThanks();break;
