@@ -35,6 +35,17 @@ public class NativeBridge {
 
     // ---------- التنبيهات ----------
 
+    /** رقم التحديث (رقم البناء) لشارة «تحديث» في أعلى الصفحة. */
+    @JavascriptInterface
+    public String appVersion() {
+        try {
+            String v = app.getPackageManager().getPackageInfo(app.getPackageName(), 0).versionName;
+            return v.substring(v.lastIndexOf('.') + 1);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     @JavascriptInterface
     public boolean isNative() {
         return true;

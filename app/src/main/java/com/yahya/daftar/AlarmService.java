@@ -454,7 +454,7 @@ public class AlarmService extends Service {
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setPriority(Notification.PRIORITY_MAX)
-                .setOngoing(!fallback)
+                .setOngoing(false)
                 .setAutoCancel(fallback)
                 .setDeleteIntent(stop)
                 .setContentIntent(full)
