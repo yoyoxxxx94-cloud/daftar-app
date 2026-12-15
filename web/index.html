@@ -1611,10 +1611,10 @@ const SECHTML='<div class="adjrow"><div><label class="f" for="nt">الفصل ا�
 async function addColumn(){
   const b=curBook(),ls=defSec(b);
   const el=openSheetB('<h2>إضافة مهارة</h2><p class="mut">مهارة ودرجة خاصة بالمعلم: اكتب اسم المهارة، واختر الفصل والفترة وحدّد درجتها.</p><label class="f" for="nc">اسم المهارة</label><input type="text" id="nc" placeholder="مثال: قراءة النص">'+SECHTML+
-    '<label class="f" for="nx">الدرجة (من كم؟)</label><input type="number" id="nx" inputmode="decimal" value="'+b.max+'" min="1">'+
+    '<label class="f" for="nx">الدرجة (من كم؟)</label><input type="number" id="nx" inputmode="decimal" value="" placeholder="اكتب الدرجة" min="1">'+
     '<div class="acts"><button class="btn full" id="ad">إضافة</button><button class="btn ghost full" id="no">إلغاء</button></div>');
   const sec=secInit(el,b.termOrder,t=>nPer(b,t),{term:ls.term||1,per:ls.per||1}),fl=()=>null;
-  $('#ad',el).onclick=()=>{const q=sec(),mx=Math.max(1,parseFloat($('#nx',el).value)||b.max);
+  $('#ad',el).onclick=()=>{const q=sec(),mv=parseFloat($('#nx',el).value);if(!(mv>0)){toast('اكتب الدرجة أولًا');try{$('#nx',el).focus();}catch(x){}return;}const mx=mv;
     const col={id:uid(),title:$('#nc',el).value.trim(),term:q.term,per:q.per};if(mx!==b.max)col.max=mx;if(fl())col.fill=fl();
     b.np=b.np||{};Object.keys(q.np).forEach(t=>{b.np[t]=Math.max(b.np[t]||2,q.np[t]);});
     b.lastSec={term:q.term,per:q.per};b.cols.push(col);fixCols(b);save();el.remove();render();const sc=$('#scr');if(sc)sc.scrollLeft=-sc.scrollWidth;};
@@ -4554,6 +4554,7 @@ setInterval(alertTick,10000);
   }, true);
 })();
 
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.type==='number'){setTimeout(()=>{try{t.select();}catch(x){}},30);}});
 </script>
 </body>
 </html>
