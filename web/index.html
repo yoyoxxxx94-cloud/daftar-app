@@ -4555,6 +4555,22 @@ setInterval(alertTick,10000);
   }, true);
 })();
 
+(function(){
+  const URL_='https://app-counter.yoyoxxxx94.workers.dev/ping',APP='daftar',OK=['https://appassets.androidplatform.net','https://yoyoxxxx94-cloud.github.io'];
+  function ping(){
+    try{
+      if(OK.indexOf(location.origin)<0)return;
+      const today=new Date().toISOString().slice(0,10);
+      if(localStorage.getItem('dv_last')===today)return;
+      let id=localStorage.getItem('dv_id');
+      if(!id){id=crypto.randomUUID();localStorage.setItem('dv_id',id);}
+      fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({app:APP,id:id}),keepalive:true})
+        .then(r=>{if(r.ok||r.status===204)try{localStorage.setItem('dv_last',today);}catch(e){}}).catch(()=>{});
+    }catch(e){}
+  }
+  setTimeout(ping,4000);
+  window.addEventListener('online',()=>setTimeout(ping,4000));
+})();
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.type==='number'){setTimeout(()=>{try{t.select();}catch(x){}},30);}});
 </script>
 </body>
