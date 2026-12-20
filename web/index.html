@@ -232,6 +232,7 @@ body.full #nav,body.full .hrest,body.full .addrow,body.full .mvhint,body.full .h
 .corner{padding:0!important}.csw{display:flex;flex-direction:column;height:var(--ch,118px);min-height:0}.csk{flex:1 1 33%;font-size:12.5px!important;min-height:0;height:auto;color:inherit;font-weight:800;font-size:10.5px;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:3px;border-bottom:1px solid rgba(255,255,255,.4);padding:0 2px}.csk.on{background:#f59e0b;color:#fff}.csq{flex:1 1 34%;min-height:0;display:flex;align-items:center;gap:2px;padding:3px 3px 2px;border-bottom:1px solid rgba(255,255,255,.4)}.csq input{flex:1;min-width:0;width:100%;height:100%;max-height:24px;border:0;border-radius:7px;background:rgba(255,255,255,.95);color:#1f2937;font:inherit;font-size:12px;font-weight:700;text-align:center;padding:0 2px}.csq input::placeholder{color:#6b7280;font-weight:700;font-size:9.5px}.csq input.on{background:#fde68a}.corner .csb{flex:1 1 33%;min-height:0;height:auto}
 .corner button{width:100%;height:100%;color:inherit;font-weight:800;font-size:13px}
 .grid11 button.q1:not(.cur){color:#d32f2f;font-weight:800}.grid11 button.q2:not(.cur){color:#c98a00;font-weight:800}.grid11 button.q3:not(.cur){color:#1e6fd9;font-weight:800}.grid11 button.q4:not(.cur){color:#1f9d4a;font-weight:800}
+.scroller{scroll-snap-type:both mandatory;scroll-padding-top:var(--sp-t,123px);scroll-padding-right:var(--sp-r,100px);scroll-padding-left:0;overscroll-behavior:contain}.tb td.cell,.tb th.colh{scroll-snap-align:start}.tb td.nm{scroll-snap-align:none}
 .nvrow{display:flex;gap:8px;margin:6px 0}.nvrow input{flex:1;min-width:0}
 .lastp{font-style:normal;border:1.5px solid #8b9a9c;border-radius:50%;padding:0 3px;margin-inline-start:2px}
 .sth{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.stp{width:44px;height:36px;border-radius:12px;background:#d9ece8;color:#0f5257;font-size:22px;font-weight:800}.stbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
@@ -4560,6 +4561,19 @@ setInterval(alertTick,10000);
 })();
 
 
+(function(){
+  function pad(){
+    const sc=document.getElementById('scr');if(!sc)return;
+    const h=sc.querySelector('th.colh'),n=sc.querySelector('td.nm');
+    const sr=sc.getBoundingClientRect();
+    if(h){const hb=h.getBoundingClientRect();const v=Math.round(hb.bottom-sr.top);if(v>0)sc.style.setProperty('--sp-t',v+'px');}
+    if(n){const nb=n.getBoundingClientRect();const v=Math.round(sr.right-nb.left);if(v>0)sc.style.setProperty('--sp-r',v+'px');}
+  }
+  let t=null;const q=()=>{clearTimeout(t);t=setTimeout(pad,60);};
+  const app=document.getElementById('app');
+  if(app)new MutationObserver(q).observe(app,{childList:true,subtree:true});
+  window.addEventListener('resize',q);setTimeout(pad,300);
+})();
 (function(){
   const API='https://api.github.com/repos/yoyoxxxx94-cloud/daftar-app/releases/latest';
   function refreshBadge(){
