@@ -46,6 +46,77 @@ public class NativeBridge {
         }
     }
 
+    private volatile boolean updBusy = false;
+
+    /** ينزّل ملف التحديث ويفتح شاشة التثبيت. التقدّم يصل للصفحة عبر window.__upd(نسبة أو نص). */
+    @JavascriptInterface
+    public void updateStart(final String url) {
+        if (updBusy) return;
+        if (url == null || !url.startsWith("https://github.com/yoyoxxxx94-cloud/daftar-app/")) {
+            act.runJs("window.__upd&&window.__upd('err')");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 26 && !app.getPackageManager().canRequestPackageInstalls()) {
+            try {
+                Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + app.getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                app.startActivity(i);
+            } catch (Exception ignored) {
+            }
+            act.runJs("window.__upd&&window.__upd('perm')");
+            return;
+        }
+        updBusy = true;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    File dir = new File(app.getCacheDir(), "upd");
+                    if (!dir.exists()) dir.mkdirs();
+                    File f = new File(dir, "app.apk");
+                    if (f.exists()) f.delete();
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(30000);
+                    c.setInstanceFollowRedirects(true);
+                    int code = c.getResponseCode();
+                    if (code != 200) throw new Exception("http " + code);
+                    long total = c.getContentLengthLong();
+                    java.io.InputStream in = c.getInputStream();
+                    FileOutputStream os = new FileOutputStream(f);
+                    byte[] buf = new byte[65536];
+                    long got = 0;
+                    int last = -1, n;
+                    while ((n = in.read(buf)) > 0) {
+                        os.write(buf, 0, n);
+                        got += n;
+                        if (total > 0) {
+                            int pct = (int) (got * 100 / total);
+                            if (pct != last) {
+                                last = pct;
+                                act.runJs("window.__upd&&window.__upd(" + pct + ")");
+                            }
+                        }
+                    }
+                    os.close();
+                    in.close();
+                    if (total > 0 && got != total) throw new Exception("short");
+                    Uri uri = FileProvider.getUriForFile(app, app.getPackageName() + ".fileprovider", f);
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(uri, "application/vnd.android.package-archive");
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    app.startActivity(i);
+                    act.runJs("window.__upd&&window.__upd('done')");
+                } catch (Exception e) {
+                    act.runJs("window.__upd&&window.__upd('err')");
+                } finally {
+                    updBusy = false;
+                }
+            }
+        }).start();
+    }
+
     @JavascriptInterface
     public boolean isNative() {
         return true;

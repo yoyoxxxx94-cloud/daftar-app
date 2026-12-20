@@ -51,6 +51,17 @@ public class MainActivity extends Activity {
     private boolean forcePerm = false;
     private SharedPreferences prefs;
 
+    /** ينفّذ كود جافاسكربت في الصفحة (يُستدعى من خيوط أخرى). */
+    void runJs(final String js) {
+        if (web == null) return;
+        web.post(new Runnable() {
+            @Override
+            public void run() {
+                web.evaluateJavascript(js, null);
+            }
+        });
+    }
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
